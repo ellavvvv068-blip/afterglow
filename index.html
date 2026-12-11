@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111018">
+  <meta name="description" content="Afterglow is your fictional internet: a social universe for stories, characters, and what-ifs.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='13' fill='%23c6a7ff'/%3E%3Ctext x='20' y='28' text-anchor='middle' font-size='25' fill='%2321172b'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
+  <title>Afterglow — your fictional internet</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111018;
+      --surface: #171620;
+      --surface-raised: #1d1b27;
+      --line: #2b2936;
+      --text: #f5f2fa;
+      --muted: #9c98aa;
+      --accent: #c6a7ff;
+      --accent-strong: #a77cff;
+      --pink: #ff91bc;
+      --green: #84ddb8;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 48% -15%, #322444 0, transparent 38rem),
+        var(--bg);
+      color: var(--text);
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, textarea, select { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .layout {
+      width: min(1240px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 220px minmax(0, 620px) 310px;
+      gap: 28px;
+      padding: 0 22px;
+    }
+    .sidebar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 28px 0 18px; }
+    .brand { display: flex; align-items: center; gap: 11px; margin: 0 0 33px 8px; color: var(--text); text-decoration: none; font-size: 22px; font-weight: 850; letter-spacing: -.8px; }
+    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 12px; color: #20172b; background: linear-gradient(140deg, #f8c3d6, #bc9aff 72%); font-size: 19px; }
+    .brand small { display: block; color: var(--muted); font-size: 10px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
+    .nav { display: grid; gap: 7px; }
+    .nav button, .mobile-nav button {
+      display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 14px;
+      border: 0; border-radius: 12px; background: transparent; color: var(--muted); text-align: left;
+      transition: background .16s ease, color .16s ease;
+    }
+    .nav button:hover, .nav button.active, .mobile-nav button.active { background: #ffffff0b; color: var(--text); }
+    .nav button.active { box-shadow: inset 2px 0 var(--accent); }
+    .nav-icon { width: 22px; text-align: center; font-size: 18px; }
+    .compose-button, .primary {
+      border: 0; border-radius: 12px; padding: 11px 16px; color: #21182d;
+      background: linear-gradient(115deg, #f3bed4, #c3a2ff); font-weight: 750;
+      box-shadow: 0 6px 24px #a77cff22; transition: transform .15s, filter .15s;
+    }
+    .compose-button { margin: 21px 0; }
+    .compose-button:hover, .primary:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .profile-shortcut { margin-top: auto; display: flex; gap: 10px; align-items: center; padding: 9px; border: 0; border-radius: 14px; background: transparent; text-align: left; }
+    .profile-shortcut:hover { background: #ffffff0b; }
+    .avatar {
+      width: 42px; height: 42px; flex: 0 0 auto; display: grid; place-items: center;
+      border-radius: 50%; color: #211a2c; background: linear-gradient(145deg, #f3bed4, #b49bff);
+      font-weight: 800; letter-spacing: -.04em;
+    }
+    .avatar.small { width: 34px; height: 34px; font-size: 12px; }
+    .avatar.large { width: 82px; height: 82px; font-size: 25px; border: 5px solid var(--bg); }
+    .person-name { display: block; font-weight: 720; }
+    .handle, .muted, .meta { color: var(--muted); }
+    .handle, .meta { font-size: 12px; }
+    .truncate { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    main { min-width: 0; border-inline: 1px solid #ffffff0a; }
+    .page { display: none; min-height: 100vh; }
+    .page.active { display: block; }
+    .page-header {
+      position: sticky; top: 0; z-index: 4; min-height: 68px; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; padding: 12px 20px;
+      border-bottom: 1px solid var(--line); background: #111018eF; backdrop-filter: blur(18px);
+    }
+    h1 { margin: 0; font-size: 19px; letter-spacing: -.35px; }
+    h2 { margin: 0; font-size: 22px; letter-spacing: -.5px; }
+    .tabs { display: flex; border-bottom: 1px solid var(--line); }
+    .tabs button { position: relative; flex: 1; padding: 14px 6px; border: 0; background: transparent; color: var(--muted); font-weight: 650; }
+    .tabs button.active { color: var(--text); }
+    .tabs button.active::after { position: absolute; right: 27%; bottom: 0; left: 27%; height: 3px; border-radius: 4px; background: var(--accent); content: ""; }
+    .composer { display: flex; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+    .composer textarea { width: 100%; min-height: 66px; padding: 8px 0; resize: vertical; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 17px; }
+    .composer textarea::placeholder, input::placeholder, textarea::placeholder { color: #817c8c; }
+    .composer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .subtle-button { padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--muted); }
+    .subtle-button:hover { border-color: #625878; color: var(--text); }
+    .post { display: flex; gap: 12px; padding: 17px 20px 14px; border-bottom: 1px solid var(--line); transition: background .16s; }
+    .post:hover { background: #ffffff04; }
+    .post-content { flex: 1; min-width: 0; }
+    .post-top { display: flex; align-items: center; gap: 6px; min-height: 25px; }
+    .verified { color: var(--accent); font-size: 13px; }
+    .post-copy { margin: 7px 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .post-copy .hashtag { color: var(--accent); }
+    .post-actions { display: flex; justify-content: space-between; max-width: 440px; margin: 9px 0 0 -7px; }
+    .post-actions button { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 12px; }
+    .post-actions button:hover { color: var(--accent); background: #c6a7ff10; }
+    .post-actions button.liked { color: var(--pink); }
+    .post-actions button.reposted { color: var(--green); }
+    .story-strip { display: flex; gap: 15px; padding: 15px 20px; overflow-x: auto; border-bottom: 1px solid var(--line); }
+    .story { flex: 0 0 64px; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 11px; text-align: center; }
+    .story .avatar { width: 52px; height: 52px; margin: 0 auto 5px; border: 2px solid var(--accent); padding: 3px; background-clip: content-box; }
+    .search { width: 100%; padding: 12px 15px; border: 1px solid transparent; border-radius: 12px; background: var(--surface-raised); color: var(--text); }
+    .search:focus { border-color: var(--accent); outline: none; }
+    .pad { padding: 18px 20px; }
+    .person-row { display: flex; align-items: center; gap: 10px; padding: 13px 18px; border-bottom: 1px solid var(--line); }
+    .person-row .person-info { flex: 1; min-width: 0; }
+    .person-row .primary, .person-row .subtle-button { padding: 7px 12px; font-size: 12px; }
+    .card { margin: 0 0 16px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: #171620b8; }
+    .card h3 { margin: 0; padding: 15px 16px; font-size: 16px; }
+    .trend { padding: 12px 16px; border-top: 1px solid var(--line); cursor: pointer; }
+    .trend:hover { background: #ffffff08; }
+    .trend small { display: block; color: var(--muted); font-size: 11px; }
+    .trend strong { display: block; margin: 2px 0; }
+    .show-more { width: 100%; padding: 13px 16px; border: 0; background: transparent; color: var(--accent); text-align: left; }
+    .right { position: sticky; top: 0; align-self: start; padding: 18px 0; }
+    .right-search { margin-bottom: 16px; }
+    .note { padding: 12px 2px; color: var(--muted); font-size: 11px; line-height: 1.65; }
+    .empty { padding: 48px 25px; color: var(--muted); text-align: center; }
+    .empty strong { display: block; margin-bottom: 4px; color: var(--text); font-size: 18px; }
+    .profile-cover { height: 150px; background: linear-gradient(115deg, #402d49, #282645 48%, #725b83); }
+    .profile-details { padding: 0 20px 18px; border-bottom: 1px solid var(--line); }
+    .profile-details .avatar { margin-top: -40px; }
+    .profile-details h2 { margin-top: 8px; }
+    .profile-details p { margin: 8px 0; }
+    .stats { display: flex; gap: 18px; margin-top: 13px; color: var(--muted); font-size: 12px; }
+    .stats b { color: var(--text); }
+    .story-row { padding: 17px 20px; border-bottom: 1px solid var(--line); }
+    .story-row p { margin: 7px 0 13px; color: var(--muted); }
+    .chip { display: inline-block; padding: 3px 9px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); font-size: 11px; }
+    .comment-list { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+    .comment { display: flex; gap: 8px; padding: 8px 0; font-size: 13px; }
+    .comment p { margin: 2px 0; }
+    .comment-form { display: flex; gap: 8px; margin: 8px 0; }
+    .comment-form input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); }
+    .chat-row { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); cursor: pointer; }
+    .chat-row:hover { background: #ffffff08; }
+    .chat-row .person-info { flex: 1; min-width: 0; }
+    .chat-window { display: flex; min-height: calc(100vh - 68px); flex-direction: column; }
+    .chat-messages { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 18px; }
+    .bubble { max-width: 82%; align-self: flex-start; padding: 10px 13px; border-radius: 15px 15px 15px 4px; background: var(--surface-raised); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .bubble.mine { align-self: flex-end; border-radius: 15px 15px 4px 15px; background: #654993; }
+    .chat-form { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); background: #111018f2; }
+    .chat-form input { flex: 1; min-width: 0; padding: 11px 13px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface-raised); color: var(--text); }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; padding: 16px; background: #09070dbb; backdrop-filter: blur(8px); }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: min(540px, 100%); max-height: 90vh; overflow: auto; border: 1px solid #454052; border-radius: 18px; background: #171620; box-shadow: 0 22px 100px #0009; }
+    .modal-head, .modal-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+    .modal-foot { justify-content: flex-end; border-top: 1px solid var(--line); border-bottom: 0; }
+    .modal-body { padding: 16px 18px; }
+    .modal-body label { display: block; margin: 12px 0 5px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .field { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: #111018; color: var(--text); }
+    textarea.field { min-height: 90px; resize: vertical; }
+    .toast { position: fixed; bottom: 26px; left: 50%; z-index: 20; max-width: calc(100vw - 30px); padding: 11px 16px; transform: translate(-50%, 15px); border: 1px solid #625878; border-radius: 12px; background: #252131; opacity: 0; pointer-events: none; transition: .2s; }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    .mobile-nav { display: none; }
+    @media (max-width: 1050px) {
+      .layout { grid-template-columns: 68px minmax(0, 620px) 270px; gap: 16px; padding: 0 12px; }
+      .sidebar { align-items: center; }
+      .brand { margin: 0 0 30px; }
+      .brand > span:last-child, .nav button .nav-label, .profile-shortcut .person-info { display: none; }
+      .nav { width: 100%; }
+      .nav button { justify-content: center; padding: 13px 8px; }
+      .compose-button { width: 48px; height: 48px; padding: 0; border-radius: 50%; font-size: 0; }
+      .compose-button::after { content: "+"; font-size: 24px; }
+      .profile-shortcut { padding: 4px; }
+    }
+    @media (max-width: 760px) {
+      body { background: var(--bg); }
+      .layout { display: block; padding: 0 0 70px; }
+      .sidebar, .right { display: none; }
+      main { border: 0; }
+      .page { min-height: calc(100vh - 65px); }
+      .page-header { min-height: 58px; padding-inline: 16px; }
+      .composer { padding: 15px 14px; }
+      .post { padding: 14px; }
+      .story-strip { padding-inline: 14px; }
+      .pad { padding: 15px 14px; }
+      .mobile-nav { position: fixed; right: 0; bottom: 0; left: 0; z-index: 6; display: flex; justify-content: space-around; padding: 7px 4px calc(7px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: #15131cf5; backdrop-filter: blur(15px); }
+      .mobile-nav button { width: auto; justify-content: center; padding: 7px 12px; font-size: 19px; }
+      .mobile-nav .nav-label { display: none; }
+      .chat-window { min-height: calc(100vh - 125px); }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="#" data-page="home" aria-label="Afterglow home">
+        <span class="brand-mark">✦</span><span>afterglow<small>your fictional internet</small></span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="active" data-page="home"><span class="nav-icon">⌂</span><span class="nav-label">Home</span></button>
+        <button data-page="explore"><span class="nav-icon">⌕</span><span class="nav-label">Explore</span></button>
+        <button data-page="notifications"><span class="nav-icon">♡</span><span class="nav-label">Notifications</span></button>
+        <button data-page="messages"><span class="nav-icon">✉</span><span class="nav-label">Messages</span></button>
+        <button data-page="bookmarks"><span class="nav-icon">▤</span><span class="nav-label">Bookmarks</span></button>
+        <button data-page="arcs"><span class="nav-icon">✧</span><span class="nav-label">Story arcs</span></button>
+        <button data-page="profile"><span class="nav-icon">◉</span><span class="nav-label">Profile</span></button>
+      </nav>
+      <button class="compose-button" data-action="focus-composer">Write a post</button>
+      <button class="profile-shortcut" data-page="profile">
+        <span class="avatar" data-user-avatar></span><span class="person-info truncate"><span class="person-name" data-user-name></span><span class="handle" data-user-handle></span></span>
+      </button>
+    </aside>
+
+    <main>
+      <section class="page active" id="page-home">
+        <header class="page-header"><h1>Home</h1><span class="muted">✦</span></header>
+        <div class="tabs" aria-label="Timeline filter">
+          <button class="active" data-feed="for-you">For you</button><button data-feed="following">Following</button><button data-feed="latest">Latest</button>
+        </div>
+        <div class="story-strip" id="stories"></div>
+        <form class="composer" id="composer">
+          <span class="avatar" data-user-avatar></span>
+          <div style="flex:1;min-width:0">
+            <textarea id="post-text" maxlength="500" aria-label="Write a post" placeholder="What’s happening in your universe?"></textarea>
+            <div class="composer-bottom"><span class="meta"><span id="char-count">0</span>/500 · Everyone can reply</span><button class="primary" type="submit">Post</button></div>
+          </div>
+        </form>
+        <div id="feed"></div>
+      </section>
+
+      <section class="page" id="page-explore">
+        <header class="page-header"><h1>Explore</h1></header>
+        <div class="pad"><input class="search" id="explore-search" placeholder="Search people, posts, or topics" aria-label="Search Afterglow"></div>
+        <div class="tabs" id="explore-tabs"><button class="active" data-explore="trending">Trending</button><button data-explore="people">People</button><button data-explore="posts">Posts</button></div>
+        <div id="explore-results"></div>
+      </section>
+
+      <section class="page" id="page-notifications">
+        <header class="page-header"><h1>Notifications</h1><button class="subtle-button" data-action="mark-read">Mark read</button></header>
+        <div id="notification-list"></div>
+      </section>
+
+      <section class="page" id="page-messages">
+        <header class="page-header"><h1>Messages</h1><span class="muted">✉</span></header>
+        <div id="chat-list"></div>
+        <p class="note pad">Your conversations are saved on this device. Character replies are locally simulated.</p>
+      </section>
+
+      <section class="page" id="page-chat">
+        <header class="page-header"><button class="subtle-button" data-page="messages" aria-label="Back to messages">←</button><div style="flex:1"><strong id="chat-name">Messages</strong><div class="handle" id="chat-handle"></div></div></header>
+        <div class="chat-window"><div class="chat-messages" id="chat-messages"></div>
+          <form class="chat-form" id="chat-form"><input id="chat-input" placeholder="Write a message…" aria-label="Write a message"><button class="primary">Send</button></form>
+        </div>
+      </section>
+
+      <section class="page" id="page-bookmarks">
+        <header class="page-header"><h1>Bookmarks</h1></header><div id="bookmark-list"></div>
+      </section>
+
+      <section class="page" id="page-arcs">
+        <header class="page-header"><h1>Story arcs</h1><button class="primary" data-action="new-arc">＋ Create</button></header>
+        <p class="note pad">Build a storyline, choose your cast, and decide what happens next. No energy meter. No cooldowns.</p><div id="arc-list"></div>
+      </section>
+
+      <section class="page" id="page-profile">
+        <header class="page-header"><h1>Profile</h1><button class="subtle-button" data-action="edit-profile">Edit profile</button></header>
+        <div class="profile-cover"></div>
+        <div class="profile-details"><div class="avatar large" data-user-avatar></div><h2 data-user-name></h2><div class="handle" data-user-handle></div><p id="profile-bio"></p><div class="stats"><span><b id="following-count"></b> Following</span><span><b id="follower-count"></b> Followers</span></div></div>
+        <div class="tabs"><button class="active">Posts</button><button data-page="bookmarks">Saved</button></div><div id="my-posts"></div>
+      </section>
+    </main>
+
+    <aside class="right">
+      <div class="right-search"><input class="search" id="global-search" placeholder="Search Afterglow" aria-label="Search Afterglow"></div>
+      <section class="card"><h3>In the atmosphere</h3><div id="trends"></div><button class="show-more" data-page="explore">Explore everything →</button></section>
+      <section class="card"><h3>People to know</h3><div id="suggestions"></div><button class="show-more" data-page="explore">Find your people →</button></section>
+      <p class="note">A fictional social universe. Character reactions and chat replies are simulated locally in this prototype; live AI requires a secure AI connection.</p>
+    </aside>
+  </div>
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <button class="active" data-page="home" aria-label="Home"><span>⌂</span><span class="nav-label">Home</span></button>
+    <button data-page="explore" aria-label="Explore"><span>⌕</span><span class="nav-label">Explore</span></button>
+    <button data-page="notifications" aria-label="Notifications"><span>♡</span><span class="nav-label">Notifications</span></button>
+    <button data-page="messages" aria-label="Messages"><span>✉</span><span class="nav-label">Messages</span></button>
+    <button data-page="profile" aria-label="Profile"><span>◉</span><span class="nav-label">Profile</span></button>
+  </nav>
+  <div class="modal-backdrop" id="modal-backdrop"><div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const seed = {
+      people: [
+        { name: "Suhi Souza", handle: "@suhisouza", bio: "singer. soft heart, loud dreams. ✦", initial: "S", role: "Singer", followers: 284000, verified: true, color: "#f6b6d2" },
+        { name: "Jungkook", handle: "@goldenhour", bio: "music first. the rest will follow.", initial: "JK", role: "Singer", followers: 12800000, verified: true, color: "#b5a3ff" },
+        { name: "Mika Reyes", handle: "@mikareyes", bio: "chronically online and emotionally invested.", initial: "M", role: "Best friend", followers: 18400, color: "#f2cb89" },
+        { name: "Adrian Cole", handle: "@adriancole", bio: "actor | mostly here for the plot.", initial: "A", role: "Actor", followers: 940000, verified: true, color: "#9bc5bd" },
+        { name: "Jules Park", handle: "@julesfiles", bio: "pop culture is my full-time job.", initial: "J", role: "Fan account", followers: 52600, color: "#d3a6e9" },
+        { name: "The Daily Spill", handle: "@dailyspill", bio: "if it happened, we probably heard about it.", initial: "DS", role: "Gossip account", followers: 312000, verified: true, color: "#f0a58d" },
+        { name: "Noah Bennett", handle: "@noahbennett", bio: "professional overthinker. amateur photographer.", initial: "N", role: "Creator", followers: 7620, color: "#9fbbf1" },
+        { name: "Lia Santos", handle: "@liasarchive", bio: "here for the music and the mess.", initial: "L", role: "Fan account", followers: 29100, color: "#e5adbd" }
+      ],
+      posts: [
+        { id: 1, person: "Suhi Souza", time: "2m", text: "some nights feel like a movie and i never want the credits to roll.", likes: 2840, reposts: 318, comments: 74 },
+        { id: 2, person: "Mika Reyes", time: "18m", text: "i need everyone to understand that i am NOT built for subtle romantic tension. just tell each other you like each other. thank you.", likes: 1920, reposts: 204, comments: 132 },
+        { id: 3, person: "The Daily Spill", time: "32m", text: "SPOTTED 👀 Two familiar faces were seen leaving the same private listening party last night. No confirmation of anything romantic. We are simply observing.", likes: 12800, reposts: 3400, comments: 928 },
+        { id: 4, person: "Jungkook", time: "1h", text: "worked on something today. hope you get to hear it soon ♡", likes: 284000, reposts: 52000, comments: 18400 },
+        { id: 5, person: "Jules Park", time: "2h", text: "the way one blurry photo has the entire timeline doing investigative journalism 😭", likes: 8420, reposts: 1100, comments: 310 }
+      ],
+      arcs: [{ id: 1, title: "The blurry photo", genre: "Celebrity · Romance", desc: "A photo from a private event sends the internet into a frenzy. Decide whether to address the rumors.", scene: "A grainy photo of you leaving a private event with a famous singer starts circulating. By morning, your name is trending. Your phone will not stop buzzing.", cast: ["Suhi Souza", "Jungkook", "The Daily Spill"], choices: [] }],
+      profile: { name: "Your Name", handle: "you", bio: "Making my own lore. ✦", initial: "Y", followers: 128 },
+      following: ["Mika Reyes", "Suhi Souza"], notifications: [], bookmarks: [], chats: {},
+      nextId: 20
+    };
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("afterglow_v1") || "null");
+        if (!saved) return structuredClone(seed);
+        return {
+          ...structuredClone(seed), ...saved,
+          people: saved.people || structuredClone(seed.people),
+          posts: saved.posts || structuredClone(seed.posts),
+          arcs: saved.arcs || structuredClone(seed.arcs),
+          profile: { ...seed.profile, ...saved.profile },
+          following: saved.following || [], notifications: saved.notifications || [],
+          bookmarks: saved.bookmarks || [], chats: saved.chats || {}
+        };
+      } catch {
+        return structuredClone(seed);
+      }
+    }
+    let state = loadState();
+    let currentPage = "home", feedMode = "for-you", exploreMode = "trending", activeChat = null;
+    const expandedComments = new Set();
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+    const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+    const person = name => state.people.find(item => item.name === name) || { name, handle: "@" + String(name || "someone").toLowerCase().replace(/\s/g, ""), initial: String(name || "?").slice(0, 2), followers: 0 };
+    const formatCount = value => value >= 1e6 ? (value / 1e6).toFixed(1) + "M" : value >= 1000 ? (value / 1000).toFixed(1) + "K" : String(value || 0);
+    const avatar = (name, size = "") => {
+      const p = person(name);
+      return `<span class="avatar ${size}" style="background:linear-gradient(145deg,${escapeHTML(p.color || "#f3bed4")},#b49bff)">${escapeHTML(p.initial || "?")}</span>`;
+    };
+    function save() { localStorage.setItem("afterglow_v1", JSON.stringify(state)); }
+    function toast(message) {
+      const el = $("#toast"); el.textContent = message; el.classList.add("show");
+      clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove("show"), 2300);
+    }
+    function switchPage(page) {
+      currentPage = page;
+      $$(".page").forEach(section => section.classList.toggle("active", section.id === `page-${page}`));
+      $$("[data-page]").forEach(button => button.classList.toggle("active", button.dataset.page === page));
+      const titles = { home: "Home", explore: "Explore", notifications: "Notifications", messages: "Messages", chat: "Messages", bookmarks: "Bookmarks", arcs: "Story arcs", profile: "Profile" };
+      document.title = `${titles[page] || "Afterglow"} — Afterglow`;
+      if (page === "explore") renderExplore();
+      if (page === "notifications") renderNotifications();
+      if (page === "messages") renderChats();
+      if (page === "bookmarks") renderBookmarks();
+      if (page === "arcs") renderArcs();
+      if (page === "profile") renderProfile();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function postHTML(post) {
+      const p = person(post.person), liked = !!post.liked, reposted = !!post.reposted;
+      const replies = post.replies || [];
+      const comments = expandedComments.has(post.id) ? `
+        <div class="comment-list">
+          <form class="comment-form" data-reply="${post.id}"><input name="reply" placeholder="Write a reply…" aria-label="Write a reply"><button class="primary">Reply</button></form>
+          ${replies.map(reply => `<div class="comment">${avatar(reply.person || "Mika Reyes", "small")}<div><strong>${escapeHTML(reply.person || "Mika Reyes")}</strong><p>${escapeHTML(reply.text)}</p></div></div>`).join("")}
+        </div>` : "";
+      return `<article class="post" data-post="${post.id}">
+        ${avatar(post.person)}
+        <div class="post-content">
+          <div class="post-top"><strong>${escapeHTML(p.name)}</strong>${p.verified ? '<span class="verified" aria-label="Verified">✦</span>' : ""}<span class="handle">${escapeHTML(p.handle)}</span><span class="meta">· ${escapeHTML(post.time || "now")}</span></div>
+          <div class="post-copy">${escapeHTML(post.text).replace(/(#[\w]+)/g, '<span class="hashtag">$1</span>')}</div>
+          <div class="post-actions">
+            <button data-action="comments" data-id="${post.id}" aria-label="Replies">◌ <span>${formatCount(post.comments || replies.length)}</span></button>
+            <button class="${reposted ? "reposted" : ""}" data-action="repost" data-id="${post.id}" aria-label="Repost">⇄ <span>${formatCount(post.reposts)}</span></button>
+            <button class="${liked ? "liked" : ""}" data-action="like" data-id="${post.id}" aria-label="Like">${liked ? "♥" : "♡"} <span>${formatCount(post.likes)}</span></button>
+            <button data-action="bookmark" data-id="${post.id}" aria-label="Bookmark">${state.bookmarks.includes(post.id) ? "▣" : "▤"}</button>
+            <button data-action="share" data-id="${post.id}" aria-label="Share">↗</button>
+          </div>${comments}
+        </div>
+      </article>`;
+    }
+    function renderFeed() {
+      let posts = [...state.posts];
+      if (feedMode === "following") posts = posts.filter(post => state.following.includes(post.person) || post.person === state.profile.name);
+      if (feedMode === "latest") posts.reverse();
+      $("#feed").innerHTML = posts.map(postHTML).join("") || '<div class="empty"><strong>Your timeline is quiet</strong>Follow a few people and see what they are up to.</div>';
+    }
+    function renderStories() {
+      $("#stories").innerHTML = state.people.slice(0, 7).map(p => `<button class="story" data-story="${escapeHTML(p.name)}">${avatar(p.name)}<span>${escapeHTML(p.name.split(" ")[0])}</span></button>`).join("");
+    }
+    function renderProfile() {
+      const p = state.profile;
+      $$("[data-user-name]").forEach(el => el.textContent = p.name);
+      $$("[data-user-handle]").forEach(el => el.textContent = "@" + p.handle);
+      $$("[data-user-avatar]").forEach(el => { el.textContent = p.initial; el.style.background = "linear-gradient(145deg,#f3bed4,#b49bff)"; });
+      $("#profile-bio").textContent = p.bio;
+      $("#follower-count").textContent = formatCount(p.followers);
+      $("#following-count").textContent = state.following.length;
+      $("#my-posts").innerHTML = state.posts.filter(post => post.person === p.name).map(postHTML).join("") || '<div class="empty"><strong>No posts yet</strong>Your posts will find a home here.</div>';
+    }
+    function renderPeople(target, limit = 5, query = "") {
+      const matches = state.people.filter(p => p.name !== state.profile.name && `${p.name} ${p.handle} ${p.bio}`.toLowerCase().includes(query.toLowerCase())).slice(0, limit);
+      $(target).innerHTML = matches.map(p => `<div class="person-row">${avatar(p.name, "small")}<div class="person-info truncate"><strong class="person-name">${escapeHTML(p.name)} ${p.verified ? '<span class="verified">✦</span>' : ""}</strong><span class="handle">${escapeHTML(p.handle)} · ${formatCount(p.followers)} followers</span><div class="meta truncate">${escapeHTML(p.bio)}</div></div><button class="${state.following.includes(p.name) ? "subtle-button" : "primary"}" data-action="follow" data-name="${escapeHTML(p.name)}">${state.following.includes(p.name) ? "Following" : "Follow"}</button></div>`).join("") || '<div class="empty">No people found.</div>';
+    }
+    const trends = [
+      ["#TheAfterParty", "12.8K posts · Entertainment"],
+      ["SUHI & JUNGKOOK", "The listening party · Celebrity news"],
+      ["#GoldenEra", "8,420 posts · Music"],
+      ["Adrian Cole", "Popular · Entertainment"],
+      ["#MainCharacterMoment", "5,109 posts · Culture"]
+    ];
+    function renderTrends() {
+      $("#trends").innerHTML = trends.slice(0, 4).map((trend, index) => `<div class="trend" data-trend="${escapeHTML(trend[0])}"><small>${index + 1} · Trending</small><strong>${escapeHTML(trend[0])}</strong><small>${escapeHTML(trend[1])}</small></div>`).join("");
+    }
+    function renderExplore() {
+      const query = ($("#explore-search").value || "").trim().toLowerCase();
+      const results = $("#explore-results");
+      if (exploreMode === "people") {
+        renderPeople("#explore-results", 99, query);
+      } else if (exploreMode === "posts") {
+        const posts = state.posts.filter(post => `${post.text} ${post.person}`.toLowerCase().includes(query));
+        results.innerHTML = posts.map(postHTML).join("") || '<div class="empty">No posts found. Try another search.</div>';
+      } else {
+        const filtered = trends.filter(trend => trend.join(" ").toLowerCase().includes(query));
+        results.innerHTML = filtered.map(trend => `<div class="trend" data-trend="${escapeHTML(trend[0])}"><small>Trending now · ${escapeHTML(trend[1].split("·").pop().trim())}</small><strong>${escapeHTML(trend[0])}</strong><small>${escapeHTML(trend[1].split("·")[0].trim())}</small></div>`).join("") + '<h3 style="padding:16px 18px 0">People to know</h3><div id="explore-people"></div>';
+        renderPeople("#explore-people", 4, query);
+      }
+    }
+    function renderNotifications() {
+      $("#notification-list").innerHTML = state.notifications.map(item => `<div class="post"><span class="verified">♡</span><div><strong>${item.read ? "" : "New · "}</strong>${escapeHTML(item.text)}<div class="meta">${escapeHTML(item.time || "recently")}</div></div></div>`).join("") || '<div class="empty"><strong>Nothing to see yet</strong>Reactions, follows, and story updates will appear here.</div>';
+    }
+    function renderBookmarks() {
+      $("#bookmark-list").innerHTML = state.posts.filter(post => state.bookmarks.includes(post.id)).map(postHTML).join("") || '<div class="empty"><strong>Save something for later</strong>Bookmark posts and they will show up here.</div>';
+    }
+    function renderChats() {
+      const names = [...new Set([...Object.keys(state.chats), "Mika Reyes", "Jungkook", "Suhi Souza", "Adrian Cole"])];
+      $("#chat-list").innerHTML = names.map(name => {
+        const messages = state.chats[name] || [], last = messages[messages.length - 1], p = person(name);
+        return `<div class="chat-row" data-chat="${escapeHTML(name)}">${avatar(name)}<div class="person-info truncate"><strong class="person-name">${escapeHTML(name)} ${p.verified ? '<span class="verified">✦</span>' : ""}</strong><span class="handle">${escapeHTML(p.handle)}</span><div class="meta truncate">${escapeHTML(last?.text || "Start a conversation")}</div></div><span class="muted">›</span></div>`;
+      }).join("");
+    }
+    function openChat(name) {
+      activeChat = name; state.chats[name] ||= [];
+      $("#chat-name").textContent = name; $("#chat-handle").textContent = person(name).handle;
+      switchPage("chat"); renderChatMessages(); $("#chat-input").focus();
+    }
+    function renderChatMessages() {
+      const messages = state.chats[activeChat] || [];
+      $("#chat-messages").innerHTML = messages.map(message => `<div class="bubble ${message.mine ? "mine" : ""}">${escapeHTML(message.text)}</div>`).join("") || `<div class="empty"><strong>Say hello to ${escapeHTML(activeChat)}</strong>Start a conversation and see where it goes.</div>`;
+      $("#chat-messages").scrollTop = $("#chat-messages").scrollHeight;
+    }
+    function characterReply(name, text) {
+      const lower = text.toLowerCase();
+      if (name === "Mika Reyes") return ["GIRL 😭 be so serious right now", "WAIT. start from the beginning. i need the full lore.", "no because why would you say that and expect me to be normal", "i support you but i reserve the right to scream first"][Math.floor(Math.random() * 4)];
+      if (name === "Jungkook") return lower.includes("miss") ? "I missed talking to you too. How have you been?" : lower.includes("love") ? "You always know how to make me smile. ♡" : ["Haha, really? Tell me more.", "I was just taking a break. It is nice hearing from you.", "That sounds like a long day. Did you get some rest?"][Math.floor(Math.random() * 3)];
+      if (name === "Suhi Souza") return ["wait, that is actually so sweet 😭", "you can tell me. i am listening.", "not gonna lie, that made me smile.", "okay but what happened next??"][Math.floor(Math.random() * 4)];
+      if (name === "The Daily Spill") return "Sources are still unconfirmed, but the timeline is definitely watching. We will update if anything is verified.";
+      if (name === "Adrian Cole") return ["That is one way to put it.", "You have a point. I will give you that.", "Interesting. I was not expecting that answer."][Math.floor(Math.random() * 3)];
+      return ["I hear you. What happened after that?", "Wait, tell me more.", "That is actually really interesting."][Math.floor(Math.random() * 3)];
+    }
+    function renderArcs() {
+      $("#arc-list").innerHTML = state.arcs.map(arc => `<article class="story-row"><span class="chip">${escapeHTML(arc.genre)}</span><h3 style="margin:8px 0 0">${escapeHTML(arc.title)}</h3><p>${escapeHTML(arc.desc)}</p><button class="primary" data-action="play-arc" data-id="${arc.id}">Continue story →</button> <button class="subtle-button" data-action="delete-arc" data-id="${arc.id}">Delete</button></article>`).join("") || '<div class="empty"><strong>Your story starts here</strong>Create a story arc and let the plot unfold.</div>';
+    }
+    function modal(title, body, footer = "") {
+      $("#modal").innerHTML = `<div class="modal-head"><strong id="modal-title">${escapeHTML(title)}</strong><button class="subtle-button" data-action="close-modal" aria-label="Close dialog">✕</button></div><div class="modal-body">${body}</div>${footer ? `<div class="modal-foot">${footer}</div>` : ""}`;
+      $("#modal-backdrop").classList.add("open");
+    }
+    function closeModal() { $("#modal-backdrop").classList.remove("open"); }
+    function editProfile() {
+      modal("Edit profile", `<label for="edit-name">Name</label><input class="field" id="edit-name" value="${escapeHTML(state.profile.name)}"><label for="edit-handle">Username</label><input class="field" id="edit-handle" value="${escapeHTML(state.profile.handle)}"><label for="edit-bio">Bio</label><textarea class="field" id="edit-bio">${escapeHTML(state.profile.bio)}</textarea>`, '<button class="subtle-button" data-action="close-modal">Cancel</button><button class="primary" data-action="save-profile">Save changes</button>');
+    }
+    function newArc() {
+      modal("Create a story arc", `<label for="arc-title">Story title</label><input class="field" id="arc-title" placeholder="The night everything changed"><label for="arc-genre">Genre</label><select class="field" id="arc-genre"><option>Celebrity · Romance</option><option>Drama · Friendship</option><option>Music · Fame</option><option>Fantasy · Adventure</option><option>Mystery · Thriller</option><option>Slice of life</option></select><label for="arc-desc">Opening scene</label><textarea class="field" id="arc-desc" placeholder="Set the scene, introduce the characters, and tell us what is at stake…"></textarea><label for="arc-cast">Cast (separate names with commas)</label><input class="field" id="arc-cast" placeholder="Suhi Souza, Jungkook, Mika Reyes">`, '<button class="subtle-button" data-action="close-modal">Cancel</button><button class="primary" data-action="create-arc">Create arc</button>');
+    }
+    function playArc(id) {
+      const arc = state.arcs.find(item => item.id === Number(id)); if (!arc) return;
+      const cast = arc.cast?.length ? `<p class="meta">Featuring ${escapeHTML(arc.cast.join(", "))}</p>` : "";
+      const choices = ["Address it directly", "Stay quiet and observe", "Call someone from the cast"];
+      modal(arc.title, `<span class="chip">${escapeHTML(arc.genre)}</span><p class="meta">SCENE ${String((arc.choices || []).length + 1).padStart(2, "0")} · THE STORY CONTINUES</p><p style="white-space:pre-wrap">${escapeHTML(arc.scene || arc.desc)}</p>${cast}<strong>What do you do?</strong><div style="display:grid;gap:8px;margin-top:12px">${choices.map(choice => `<button class="subtle-button" data-action="choose-arc" data-id="${arc.id}" data-choice="${escapeHTML(choice)}">${escapeHTML(choice)}</button>`).join("")}</div><label for="custom-choice">Or write your own action</label><textarea class="field" id="custom-choice" placeholder="What do you do or say?"></textarea><button class="primary" style="width:100%;margin-top:8px" data-action="choose-custom" data-id="${arc.id}">Continue</button>`);
+    }
+    function chooseArc(id, choice) {
+      const arc = state.arcs.find(item => item.id === Number(id)); if (!arc || !choice.trim()) return;
+      arc.choices ||= []; arc.choices.push(choice);
+      arc.scene = `You chose to: ${choice}. The people around you react, and the story shifts in response. The next moment opens up with new possibilities. What happens next is yours to decide.`;
+      save(); closeModal(); playArc(id);
+    }
+
+    document.addEventListener("click", event => {
+      const pageButton = event.target.closest("[data-page]");
+      if (pageButton) { event.preventDefault(); switchPage(pageButton.dataset.page); return; }
+      const feedButton = event.target.closest("[data-feed]");
+      if (feedButton) { feedMode = feedButton.dataset.feed; $$("[data-feed]").forEach(button => button.classList.toggle("active", button === feedButton)); renderFeed(); return; }
+      const exploreButton = event.target.closest("[data-explore]");
+      if (exploreButton) { exploreMode = exploreButton.dataset.explore; $$("[data-explore]").forEach(button => button.classList.toggle("active", button === exploreButton)); renderExplore(); return; }
+      const trend = event.target.closest("[data-trend]");
+      if (trend) { switchPage("explore"); $("#explore-search").value = trend.dataset.trend; exploreMode = "posts"; $$(".tabs button", $("#page-explore")).forEach(button => button.classList.toggle("active", button.dataset.explore === "posts")); renderExplore(); return; }
+      const story = event.target.closest("[data-story]");
+      if (story) { const p = person(story.dataset.story); modal(`${p.name} · Story`, `<div style="text-align:center;padding:35px 10px">${avatar(p.name, "large")}<h2>${escapeHTML(p.name)}</h2><p>${escapeHTML(p.bio)}</p><span class="meta">Story simulation · 12h ago</span></div>`, `<button class="primary" data-action="start-chat" data-name="${escapeHTML(p.name)}">Send a message</button>`); return; }
+      const chat = event.target.closest("[data-chat]");
+      if (chat) { openChat(chat.dataset.chat); return; }
+      const action = event.target.closest("[data-action]");
+      if (!action) { if (event.target === $("#modal-backdrop")) closeModal(); return; }
+      const id = Number(action.dataset.id);
+      if (action.dataset.action === "focus-composer") { switchPage("home"); $("#post-text").focus(); }
+      if (action.dataset.action === "like") {
+        const post = state.posts.find(item => item.id === id); if (post) { post.liked = !post.liked; post.likes = Math.max(0, (post.likes || 0) + (post.liked ? 1 : -1)); save(); renderFeed(); renderBookmarks(); if (currentPage === "explore") renderExplore(); }
+      }
+      if (action.dataset.action === "repost") {
+        const post = state.posts.find(item => item.id === id); if (post) { post.reposted = !post.reposted; post.reposts = Math.max(0, (post.reposts || 0) + (post.reposted ? 1 : -1)); save(); renderFeed(); toast(post.reposted ? "Reposted" : "Repost removed"); }
+      }
+      if (action.dataset.action === "comments") { expandedComments.has(id) ? expandedComments.delete(id) : expandedComments.add(id); renderFeed(); if (currentPage === "explore") renderExplore(); }
+      if (action.dataset.action === "bookmark") {
+        const index = state.bookmarks.indexOf(id); index < 0 ? state.bookmarks.push(id) : state.bookmarks.splice(index, 1);
+        save(); renderFeed(); renderBookmarks(); toast(index < 0 ? "Added to bookmarks" : "Removed from bookmarks");
+      }
+      if (action.dataset.action === "share") { navigator.clipboard?.writeText(location.href).then(() => toast("Link copied")).catch(() => toast("Share link ready")); }
+      if (action.dataset.action === "follow") {
+        const name = action.dataset.name, index = state.following.indexOf(name);
+        if (index >= 0) { state.following.splice(index, 1); toast(`Unfollowed ${name}`); }
+        else { state.following.push(name); const followed = person(name); followed.followers++; state.notifications.unshift({ id: Date.now(), text: `You are now following ${name}.`, time: "now", read: false }); toast(`Following ${name}`); }
+        save(); renderPeople("#suggestions", 4); renderExplore(); renderProfile(); renderFeed();
+      }
+      if (action.dataset.action === "mark-read") { state.notifications.forEach(item => item.read = true); save(); renderNotifications(); toast("All caught up"); }
+      if (action.dataset.action === "edit-profile") editProfile();
+      if (action.dataset.action === "save-profile") {
+        state.profile.name = $("#edit-name").value.trim() || "Your Name";
+        state.profile.handle = $("#edit-handle").value.trim().replace(/^@/, "") || "you";
+        state.profile.bio = $("#edit-bio").value.trim();
+        state.profile.initial = state.profile.name.slice(0, 2).toUpperCase();
+        save(); renderProfile(); closeModal(); toast("Profile updated");
+      }
+      if (action.dataset.action === "new-arc") newArc();
+      if (action.dataset.action === "create-arc") {
+        const title = $("#arc-title").value.trim(), desc = $("#arc-desc").value.trim();
+        if (!title || !desc) { toast("Add a title and opening scene"); return; }
+        state.arcs.unshift({ id: state.nextId++, title, desc, genre: $("#arc-genre").value, scene: desc, cast: $("#arc-cast").value.split(",").map(value => value.trim()).filter(Boolean), choices: [] });
+        save(); renderArcs(); closeModal(); toast("Story arc created");
+      }
+      if (action.dataset.action === "play-arc") playArc(id);
+      if (action.dataset.action === "delete-arc") { state.arcs = state.arcs.filter(arc => arc.id !== id); save(); renderArcs(); toast("Story arc deleted"); }
+      if (action.dataset.action === "choose-arc") chooseArc(id, action.dataset.choice);
+      if (action.dataset.action === "choose-custom") chooseArc(id, $("#custom-choice").value.trim());
+      if (action.dataset.action === "close-modal") closeModal();
+      if (action.dataset.action === "start-chat") { const name = action.dataset.name; closeModal(); openChat(name); }
+    });
+
+    $("#composer").addEventListener("submit", event => {
+      event.preventDefault();
+      const input = $("#post-text"), text = input.value.trim();
+      if (!text) { toast("Write something first"); input.focus(); return; }
+      const post = { id: state.nextId++, person: state.profile.name, time: "now", text, likes: 0, reposts: 0, comments: 0, replies: [] };
+      const reactions = [["Mika Reyes", "HELPPPP 😭 why is this so you"], ["Jules Park", "oh this is going straight to the group chat"], ["Lia Santos", "the timeline was NOT ready for this"], ["Noah Bennett", "okay wait. i actually love this." ]];
+      post.replies = reactions.sort(() => Math.random() - .5).slice(0, 2 + Math.floor(Math.random() * 3)).map(([personName, reply]) => ({ person: personName, text: reply }));
+      post.comments = post.replies.length; post.likes = 35 + Math.floor(Math.random() * 900); post.reposts = Math.floor(Math.random() * 80);
+      state.posts.unshift(post);
+      const gained = 10 + Math.floor(Math.random() * 85); state.profile.followers += gained;
+      state.notifications.unshift({ id: Date.now(), text: `Your post is getting attention. ${formatCount(post.likes)} people liked it and your audience grew by ${gained}.`, time: "now", read: false });
+      save(); input.value = ""; $("#char-count").textContent = "0"; renderFeed(); renderProfile(); toast("Your post is live. The timeline is reacting.");
+    });
+    $("#post-text").addEventListener("input", event => $("#char-count").textContent = event.target.value.length);
+    $("#explore-search").addEventListener("input", renderExplore);
+    $("#global-search").addEventListener("keydown", event => {
+      if (event.key === "Enter") { switchPage("explore"); $("#explore-search").value = event.target.value; exploreMode = "posts"; $$(".tabs button", $("#page-explore")).forEach(button => button.classList.toggle("active", button.dataset.explore === "posts")); renderExplore(); }
+    });
+    $("#chat-form").addEventListener("submit", event => {
+      event.preventDefault(); const input = $("#chat-input"), text = input.value.trim(); if (!text || !activeChat) return;
+      const messages = state.chats[activeChat] ||= []; messages.push({ mine: true, text }); messages.push({ mine: false, text: characterReply(activeChat, text) }); input.value = ""; save(); renderChatMessages();
+    });
+    document.addEventListener("submit", event => {
+      const form = event.target.closest("[data-reply]"); if (!form) return;
+      event.preventDefault(); const text = form.elements.reply.value.trim(); if (!text) return;
+      const post = state.posts.find(item => item.id === Number(form.dataset.reply)); if (!post) return;
+      post.replies ||= []; post.replies.push({ person: state.profile.name, text }); post.comments = (post.comments || 0) + 1;
+      save(); renderFeed(); if (currentPage === "explore") renderExplore(); toast("Reply posted");
+    });
+    $("#modal-backdrop").addEventListener("keydown", event => { if (event.key === "Escape") closeModal(); });
+    document.addEventListener("keydown", event => { if (event.key === "Escape") closeModal(); });
+
+    renderStories(); renderFeed(); renderProfile(); renderPeople("#suggestions", 4); renderTrends(); renderExplore(); renderChats(); renderArcs(); renderNotifications();
+  </script>
+</body>
+</html>
